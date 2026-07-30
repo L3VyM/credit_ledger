@@ -1,0 +1,43 @@
+{% extends "ledger/base.html" %}
+{% block title %}Balance Sheet{% endblock %}
+{% block content %}
+<div class="report-title">
+  <span class="eyebrow">Report</span>
+  <h1>Balance Sheet</h1>
+  <div class="sub">As of today &mdash; all figures in ZMW</div>
+</div>
+
+<table class="ledger" style="max-width:560px; margin:0 auto;">
+  <tbody>
+    <tr><td><strong>ASSETS</strong></td><td></td></tr>
+    {% for row in asset_rows %}
+    <tr><td>&nbsp;&nbsp;{{ row.account.name }}</td><td class="num mono">{{ row.amount }}</td></tr>
+    {% endfor %}
+    <tr><td><strong>Total Assets</strong></td><td class="num mono"><strong>{{ total_assets }}</strong></td></tr>
+
+    <tr><td colspan="2" style="height:8px; border:none;"></td></tr>
+
+    <tr><td><strong>LIABILITIES</strong></td><td></td></tr>
+    {% for row in liability_rows %}
+    <tr><td>&nbsp;&nbsp;{{ row.account.name }}</td><td class="num mono">{{ row.amount }}</td></tr>
+    {% endfor %}
+    <tr><td><strong>Total Liabilities</strong></td><td class="num mono"><strong>{{ total_liabilities }}</strong></td></tr>
+
+    <tr><td colspan="2" style="height:8px; border:none;"></td></tr>
+
+    <tr><td><strong>OWNERS EQUITY</strong></td><td></td></tr>
+    {% for row in equity_rows %}
+    <tr><td>&nbsp;&nbsp;{{ row.account.name }}</td><td class="num mono">{{ row.amount }}</td></tr>
+    {% endfor %}
+    <tr><td>&nbsp;&nbsp;Retained Earnings</td><td class="num mono">{{ retained_earnings }}</td></tr>
+    <tr><td><strong>Total Equity</strong></td><td class="num mono"><strong>{{ total_equity }}</strong></td></tr>
+  </tbody>
+  <tfoot>
+    <tr><td>Total Liabilities + Equity</td><td class="num mono">{{ total_liabilities_and_equity }}</td></tr>
+  </tfoot>
+</table>
+<p style="text-align:center; margin-top:14px;">
+  Balance check: <span class="mono">{{ balance_check }}</span>
+  {% if balance_check == 0 %}<span class="badge ok">Balanced</span>{% else %}<span class="badge bad">Out of balance</span>{% endif %}
+</p>
+{% endblock %}

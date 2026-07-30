@@ -1,0 +1,38 @@
+{% extends "ledger/base.html" %}
+{% block title %}Journal Entries{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">General Journal</span>
+    <h1>Journal Entries</h1>
+  </div>
+  <a class="btn" href="{% url 'ledger:journalentry_create' %}">+ New Journal Entry</a>
+</div>
+
+{% if entries %}
+<table class="ledger">
+  <thead><tr><th>Reference</th><th>Date</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for entry in entries %}
+    <tr>
+      <td><a href="{{ entry.get_absolute_url }}">{{ entry.reference }}</a></td>
+      <td class="mono">{{ entry.date }}</td>
+      <td>{{ entry.description }}</td>
+      <td class="num mono">{{ entry.total_debit }}</td>
+      <td class="num mono">{{ entry.total_credit }}</td>
+      <td>{% if entry.is_balanced %}<span class="badge ok">Balanced</span>{% else %}<span class="badge bad">Unbalanced</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if is_paginated %}
+<p style="margin-top:14px;">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">&larr; Newer</a>{% endif %}
+  &nbsp;Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}&nbsp;
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Older &rarr;</a>{% endif %}
+</p>
+{% endif %}
+{% else %}
+<p class="empty-state">No journal entries yet. Record your first transaction to get started.</p>
+{% endif %}
+{% endblock %}

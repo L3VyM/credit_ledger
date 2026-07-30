@@ -1,0 +1,45 @@
+{% extends "ledger/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Overview</span>
+    <h1>Dashboard</h1>
+  </div>
+  <a class="btn" href="{% url 'ledger:journalentry_create' %}">+ New Journal Entry</a>
+</div>
+
+<div class="cards">
+  <div class="card debit"><div class="label">Total Assets</div><div class="value">{{ total_assets }}</div></div>
+  <div class="card credit"><div class="label">Total Liabilities</div><div class="value">{{ total_liabilities }}</div></div>
+  <div class="card"><div class="label">Owners Equity (Capital)</div><div class="value">{{ total_equity }}</div></div>
+  <div class="card debit"><div class="label">Interest Income</div><div class="value">{{ total_revenue }}</div></div>
+  <div class="card credit"><div class="label">Expenses</div><div class="value">{{ total_expenses }}</div></div>
+  <div class="card"><div class="label">Net Income</div><div class="value">{{ net_income }}</div></div>
+</div>
+
+<p style="color:var(--ink-soft); font-size:0.9rem; margin-top:-14px; margin-bottom:26px;">
+  {{ borrower_count }} active borrower{{ borrower_count|pluralize }} on file. Figures are live totals from posted journal entries (ZMW).
+</p>
+
+<div class="section-label">Recent Journal Entries</div>
+{% if recent_entries %}
+<table class="ledger">
+  <thead><tr><th>Reference</th><th>Date</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for entry in recent_entries %}
+    <tr>
+      <td><a href="{{ entry.get_absolute_url }}">{{ entry.reference }}</a></td>
+      <td class="mono">{{ entry.date }}</td>
+      <td>{{ entry.description }}</td>
+      <td class="num mono">{{ entry.total_debit }}</td>
+      <td class="num mono">{{ entry.total_credit }}</td>
+      <td>{% if entry.is_balanced %}<span class="badge ok">Balanced</span>{% else %}<span class="badge bad">Unbalanced</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty-state">No journal entries yet. Start by recording your first transaction.</p>
+{% endif %}
+{% endblock %}

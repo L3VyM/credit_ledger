@@ -1,0 +1,27 @@
+{% extends "ledger/base.html" %}
+{% block title %}Income Statement{% endblock %}
+{% block content %}
+<div class="report-title">
+  <span class="eyebrow">Report</span>
+  <h1>Income Statement</h1>
+  <div class="sub">All figures in ZMW</div>
+</div>
+
+<table class="ledger" style="max-width:560px; margin:0 auto;">
+  <tbody>
+    {% for row in revenue_rows %}
+    <tr><td>{{ row.account.name }}</td><td class="num mono">{{ row.amount }}</td></tr>
+    {% endfor %}
+    <tr><td><strong>Total Revenue</strong></td><td class="num mono"><strong>{{ total_revenue }}</strong></td></tr>
+    <tr><td colspan="2" style="height:8px; border:none;"></td></tr>
+    <tr><td>Less: Operating Expenses</td><td></td></tr>
+    {% for row in expense_rows %}
+    <tr><td>&nbsp;&nbsp;{{ row.account.name }}</td><td class="num mono">{{ row.amount }}</td></tr>
+    {% endfor %}
+    <tr><td><strong>Total Expenses</strong></td><td class="num mono"><strong>{{ total_expenses }}</strong></td></tr>
+  </tbody>
+  <tfoot>
+    <tr><td>Net Income (Profit)</td><td class="num mono">{{ net_income }}</td></tr>
+  </tfoot>
+</table>
+{% endblock %}

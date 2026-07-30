@@ -1,0 +1,35 @@
+{% extends "ledger/base.html" %}
+{% block title %}{{ account.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">{{ account.account_type }} &middot; {{ account.code }}</span>
+    <h1>{{ account.name }}</h1>
+  </div>
+  <div>
+    <span class="badge ok" style="font-size:1rem;">Balance: {{ account.balance }}</span>
+    <a class="btn secondary" href="{% url 'ledger:account_update' account.pk %}">Edit</a>
+  </div>
+</div>
+
+<div class="section-label">Transaction History</div>
+{% if lines %}
+<table class="ledger">
+  <thead><tr><th>Date</th><th>Reference</th><th>Counterparty</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+  <tbody>
+  {% for line in lines %}
+    <tr>
+      <td class="mono">{{ line.journal_entry.date }}</td>
+      <td><a href="{{ line.journal_entry.get_absolute_url }}">{{ line.journal_entry.reference }}</a></td>
+      <td>{% if line.counterparty %}<a href="{{ line.counterparty.get_absolute_url }}">{{ line.counterparty.name }}</a>{% else %}&mdash;{% endif %}</td>
+      <td>{{ line.description|default:line.journal_entry.description }}</td>
+      <td class="num mono">{{ line.debit|default_if_none:"" }}</td>
+      <td class="num mono">{{ line.credit|default_if_none:"" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty-state">No transactions posted to this account yet.</p>
+{% endif %}
+{% endblock %}

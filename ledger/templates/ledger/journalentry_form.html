@@ -1,0 +1,65 @@
+{% extends "ledger/base.html" %}
+{% block title %}{% if entry %}Edit {{ entry.reference }}{% else %}New Journal Entry{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">General Journal</span>
+    <h1>{% if entry %}Edit {{ entry.reference }}{% else %}New Journal Entry{% endif %}</h1>
+  </div>
+</div>
+
+<form class="stack" method="post" style="max-width:900px;">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="non-field-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div style="display:flex; gap:16px; flex-wrap:wrap;">
+    <div style="flex:1; min-width:160px;">
+      <label for="{{ form.date.id_for_label }}">Date</label>
+      {{ form.date }}
+      {% if form.date.errors %}<ul class="errorlist">{% for e in form.date.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div style="flex:1; min-width:160px;">
+      <label for="{{ form.reference.id_for_label }}">Reference</label>
+      {{ form.reference }}
+      <div class="helptext">e.g. JE-{{ next_reference_hint|default:"005" }}</div>
+      {% if form.reference.errors %}<ul class="errorlist">{% for e in form.reference.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  </div>
+  <div>
+    <label for="{{ form.description.id_for_label }}">Description</label>
+    {{ form.description }}
+    {% if form.description.errors %}<ul class="errorlist">{% for e in form.description.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  <div class="section-label">Lines (debits must equal credits)</div>
+  {{ formset.non_form_errors }}
+  {{ formset.management_form }}
+  <table class="ledger lines-table">
+    <thead>
+      <tr>
+        <th>Account</th><th>Counterparty</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th>Remove</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for line_form in formset %}
+      <tr>
+        {% for hidden in line_form.hidden_fields %}{{ hidden }}{% endfor %}
+        <td>{{ line_form.account }}{% if line_form.account.errors %}<div class="errorlist">{{ line_form.account.errors }}</div>{% endif %}</td>
+        <td>{{ line_form.counterparty }}</td>
+        <td>{{ line_form.description }}</td>
+        <td class="num">{{ line_form.debit }}</td>
+        <td class="num">{{ line_form.credit }}</td>
+        <td>{% if line_form.instance.pk %}{{ line_form.DELETE }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if formset.non_form_errors %}
+  {% endif %}
+
+  <div>
+    <button class="btn" type="submit">Save Journal Entry</button>
+    <a class="btn secondary" href="{% url 'ledger:journalentry_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "ledger/base.html" %}
+{% block title %}Chart of Accounts{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Chart of Accounts</span>
+    <h1>Accounts</h1>
+  </div>
+  <a class="btn" href="{% url 'ledger:account_create' %}">+ New Account</a>
+</div>
+
+{% if accounts %}
+<table class="ledger">
+  <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Normal Balance</th><th class="num">Balance</th></tr></thead>
+  <tbody>
+  {% for account in accounts %}
+    <tr>
+      <td class="mono">{{ account.code }}</td>
+      <td><a href="{{ account.get_absolute_url }}">{{ account.name }}</a></td>
+      <td>{{ account.account_type }}</td>
+      <td>{{ account.normal_balance }}</td>
+      <td class="num mono">{{ account.balance }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty-state">No accounts yet. Add the accounts from your chart of accounts to get started.</p>
+{% endif %}
+{% endblock %}

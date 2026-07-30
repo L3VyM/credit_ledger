@@ -1,0 +1,27 @@
+{% extends "ledger/base.html" %}
+{% block title %}{% if account %}Edit Account{% else %}New Account{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Chart of Accounts</span>
+    <h1>{% if account %}Edit Account{% else %}New Account{% endif %}</h1>
+  </div>
+</div>
+
+<form class="stack" method="post">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="non-field-errors">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}
+    <div>
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+      {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  {% endfor %}
+  <div>
+    <button class="btn" type="submit">Save Account</button>
+    <a class="btn secondary" href="{% url 'ledger:account_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

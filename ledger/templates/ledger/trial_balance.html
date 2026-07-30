@@ -1,0 +1,33 @@
+{% extends "ledger/base.html" %}
+{% block title %}Trial Balance{% endblock %}
+{% block content %}
+<div class="report-title">
+  <span class="eyebrow">Report</span>
+  <h1>Trial Balance</h1>
+  <div class="sub">As of today &mdash; all figures in ZMW</div>
+</div>
+
+{% if rows %}
+<table class="ledger">
+  <thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td><a href="{{ row.account.get_absolute_url }}">{{ row.account.name }}</a></td>
+      <td class="num mono">{{ row.debit|default_if_none:"" }}</td>
+      <td class="num mono">{{ row.credit|default_if_none:"" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr><td>Total</td><td class="num mono">{{ total_debit }}</td><td class="num mono">{{ total_credit }}</td></tr>
+  </tfoot>
+</table>
+<p style="margin-top:14px;">
+  Difference: <span class="mono">{{ difference }}</span>
+  {% if difference == 0 %}<span class="badge ok">Balanced</span>{% else %}<span class="badge bad">Out of balance</span>{% endif %}
+</p>
+{% else %}
+<p class="empty-state">No posted balances yet.</p>
+{% endif %}
+{% endblock %}

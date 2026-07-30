@@ -1,0 +1,26 @@
+{% extends "ledger/base.html" %}
+{% block title %}{% if counterparty %}Edit Counterparty{% else %}New Counterparty{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Counterparties</span>
+    <h1>{% if counterparty %}Edit Counterparty{% else %}New Counterparty{% endif %}</h1>
+  </div>
+</div>
+
+<form class="stack" method="post">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="non-field-errors">{{ form.non_field_errors }}</div>{% endif %}
+  {% for field in form %}
+    <div>
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  {% endfor %}
+  <div>
+    <button class="btn" type="submit">Save Counterparty</button>
+    <a class="btn secondary" href="{% url 'ledger:counterparty_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

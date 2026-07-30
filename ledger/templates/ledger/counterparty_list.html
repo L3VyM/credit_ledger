@@ -1,0 +1,28 @@
+{% extends "ledger/base.html" %}
+{% block title %}Counterparties{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Borrowers, Payables &amp; Contacts</span>
+    <h1>Counterparties</h1>
+  </div>
+  <a class="btn" href="{% url 'ledger:counterparty_create' %}">+ New Counterparty</a>
+</div>
+
+{% if counterparties %}
+<table class="ledger">
+  <thead><tr><th>Name</th><th>Type</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for cp in counterparties %}
+    <tr>
+      <td><a href="{{ cp.get_absolute_url }}">{{ cp.name }}</a></td>
+      <td>{{ cp.type }}</td>
+      <td>{% if cp.is_active %}<span class="badge ok">Active</span>{% else %}<span class="badge bad">Inactive</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty-state">No counterparties yet. Add your borrowers, payables, and other contacts.</p>
+{% endif %}
+{% endblock %}
