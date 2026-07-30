@@ -31,7 +31,7 @@
       repeating-linear-gradient(
         to bottom,
         transparent, transparent 27px,
-        var(--paper-line) 27px, var(--paper-line) 28px
+        /* var(--paper-line) 27px, var(--paper-line) 28px */
       );
     color: var(--ink);
     font-family: 'Inter', system-ui, sans-serif;
@@ -41,8 +41,8 @@
   }
   a { color: var(--debit); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  h1, h2, h3 { font-family: 'Lora', Georgia, serif; font-weight: 600; margin: 0 0 0.4em; color: var(--ledger-green-deep); }
-  .mono, .num, td.num, th.num { font-family: 'IBM Plex Mono', 'Courier New', monospace; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-family: 'Trebuchet MS', Georgia, serif; font-weight: 600; margin: 0 0 0.4em; color: var(--ledger-green-deep); }
+  .mono, .num, td.num, th.num { font-family: 'Trebuchet MS', 'Trebuchet MS', monospace; font-variant-numeric: tabular-nums; }
 
   header.topbar {
     background: var(--ledger-green);
@@ -60,7 +60,7 @@
     gap: 10px;
   }
   .brand {
-    font-family: 'Lora', serif;
+    font-family: 'Trebuchet MS', serif;
     font-weight: 600;
     font-size: 1.25rem;
     color: #f7f0dc;
@@ -110,7 +110,7 @@
     padding: 9px 16px;
     border: none;
     border-radius: var(--radius);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Trebuchet MS', sans-serif;
     font-weight: 500;
     font-size: 0.9rem;
     cursor: pointer;
@@ -134,7 +134,7 @@
   table.ledger th {
     background: var(--ledger-green);
     color: #f0ead9;
-    font-family: 'Lora', serif;
+    font-family: 'Trebuchet MS', serif;
     font-weight: 600;
     font-size: 0.85rem;
     text-transform: uppercase;
@@ -163,7 +163,7 @@
     padding: 14px 16px;
   }
   .card .label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); font-weight: 600; }
-  .card .value { font-family: 'IBM Plex Mono', monospace; font-size: 1.5rem; font-weight: 600; color: var(--ledger-green-deep); margin-top: 4px; }
+  .card .value { font-family: 'Trebuchet MS', monospace; font-size: 1.5rem; font-weight: 600; color: var(--ledger-green-deep); margin-top: 4px; }
   .card.debit .value { color: var(--debit); }
   .card.credit .value { color: var(--credit); }
 
