@@ -1,0 +1,73 @@
+<aside class="sidebar sidebar-fixed d-none d-lg-flex flex-column p-3">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <a class="brand text-decoration-none" href="{% url 'ledger:dashboard' %}">C<span>reditLedger</span></a>
+    <button class="btn btn-sm sidebar-toggle" id="sidebar-toggle" type="button" title="Collapse sidebar" aria-label="Collapse sidebar"><i class="bi bi-chevron-left"></i></button>
+  </div>
+  <div class="sidebar-heading mb-2">Workspace</div>
+  <nav class="nav nav-pills flex-column gap-1 mb-4">
+    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'ledger:dashboard' %}" title="Dashboard"><i class="bi bi-speedometer2"></i> <span class="sidebar-label">Dashboard</span></a>
+    <a class="nav-link {% if 'journalentry' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'ledger:journalentry_list' %}" title="Journal Entries"><i class="bi bi-journal-text"></i> <span class="sidebar-label">Journal Entries</span></a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'cash_flow' %}active{% endif %}" href="{% url 'ledger:cash_flow' %}" title="Cash Flow"><i class="bi bi-cash-flow"></i> <span class="sidebar-label">Cash Flow</span></a>
+  </nav>
+
+  <div class="sidebar-heading mb-2">Quick Entry</div>
+  <nav class="nav nav-pills flex-column gap-1 mb-4">
+    <a class="nav-link {% if request.resolver_match.url_name == 'quick_income' %}active{% endif %}" href="{% url 'ledger:quick_income' %}" title="Record Income"><i class="bi bi-arrow-down-circle"></i> <span class="sidebar-label">Income</span></a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'quick_expense' %}active{% endif %}" href="{% url 'ledger:quick_expense' %}" title="Record Expense"><i class="bi bi-arrow-up-circle"></i> <span class="sidebar-label">Expense</span></a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'quick_transfer' %}active{% endif %}" href="{% url 'ledger:quick_transfer' %}" title="Transfer"><i class="bi bi-arrow-left-right"></i> <span class="sidebar-label">Transfer</span></a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'quick_withdrawal' %}active{% endif %}" href="{% url 'ledger:quick_withdrawal' %}" title="Withdrawal"><i class="bi bi-cash-coin"></i> <span class="sidebar-label">Withdrawal</span></a>
+  </nav>
+
+  <div class="sidebar-heading mb-2">Data</div>
+  <nav class="nav nav-pills flex-column gap-1 mb-4">
+    <a class="nav-link {% if 'counterparty' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'ledger:counterparty_list' %}" title="Borrowers"><i class="bi bi-people-fill"></i> <span class="sidebar-label">Borrowers</span></a>
+    <a class="nav-link {% if 'account' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'ledger:account_list' %}" title="Chart of Accounts"><i class="bi bi-folder2-open"></i> <span class="sidebar-label">Chart of Accounts</span></a>
+  </nav>
+
+  <div class="sidebar-heading mb-2">Reports</div>
+  <nav class="nav nav-pills flex-column gap-1">
+    <a class="nav-link {% if request.resolver_match.url_name == 'trial_balance' %}active{% endif %}" href="{% url 'ledger:trial_balance' %}" title="Trial Balance"><i class="bi bi-scale"></i> <span class="sidebar-label">Trial Balance</span></a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'income_statement' %}active{% endif %}" href="{% url 'ledger:income_statement' %}" title="Profit and Loss"><i class="bi bi-bar-chart-fill"></i> <span class="sidebar-label">Profit and Loss</span></a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'balance_sheet' %}active{% endif %}" href="{% url 'ledger:balance_sheet' %}" title="Financial Position"><i class="bi bi-building"></i> <span class="sidebar-label">Financial Position</span></a>
+  </nav>
+
+  <div class="mt-auto pt-4">
+    <a class="nav-link" href="/admin/" title="Admin Console"><i class="bi bi-gear-fill"></i> <span class="sidebar-label sidebar-admin-label">Admin Console</span></a>
+  </div>
+</aside>
+
+<div class="offcanvas offcanvas-start sidebar text-bg-dark" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title brand" id="mobileSidebarLabel">Credit<span>Ledger</span></h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+    <div class="sidebar-heading mb-2">Workspace</div>
+    <nav class="nav nav-pills flex-column gap-1 mb-4">
+      <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'ledger:dashboard' %}">Dashboard</a>
+      <a class="nav-link {% if 'journalentry' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'ledger:journalentry_list' %}">Journal Entries</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'cash_flow' %}active{% endif %}" href="{% url 'ledger:cash_flow' %}">Cash Flow</a>
+    </nav>
+
+    <div class="sidebar-heading mb-2">Quick Entry</div>
+    <nav class="nav nav-pills flex-column gap-1 mb-4">
+      <a class="nav-link {% if request.resolver_match.url_name == 'quick_income' %}active{% endif %}" href="{% url 'ledger:quick_income' %}">Income</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'quick_expense' %}active{% endif %}" href="{% url 'ledger:quick_expense' %}">Expense</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'quick_transfer' %}active{% endif %}" href="{% url 'ledger:quick_transfer' %}">Transfer</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'quick_withdrawal' %}active{% endif %}" href="{% url 'ledger:quick_withdrawal' %}">Withdrawal</a>
+    </nav>
+
+    <div class="sidebar-heading mb-2">Data</div>
+    <nav class="nav nav-pills flex-column gap-1 mb-4">
+      <a class="nav-link {% if 'counterparty' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'ledger:counterparty_list' %}">Borrowers</a>
+      <a class="nav-link {% if 'account' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'ledger:account_list' %}">Chart of Accounts</a>
+    </nav>
+
+    <div class="sidebar-heading mb-2">Reports</div>
+    <nav class="nav nav-pills flex-column gap-1">
+      <a class="nav-link {% if request.resolver_match.url_name == 'trial_balance' %}active{% endif %}" href="{% url 'ledger:trial_balance' %}">Trial Balance</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'income_statement' %}active{% endif %}" href="{% url 'ledger:income_statement' %}">Profit and Loss</a>
+      <a class="nav-link {% if request.resolver_match.url_name == 'balance_sheet' %}active{% endif %}" href="{% url 'ledger:balance_sheet' %}">Financial Position</a>
+    </nav>
+  </div>
+</div>

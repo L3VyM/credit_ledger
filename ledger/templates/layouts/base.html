@@ -1,0 +1,350 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Ledger{% endblock %} · Credit Business Ledger</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  :root {
+    --ledger-green: #1f3d2b;
+    --ledger-green-deep: #142a1d;
+    --paper: #f5f7f5;
+    --paper-line: #dce5df;
+    --ink: #2b2a24;
+    --ink-soft: #6b6558;
+    --gold: #b27b32;
+    --debit: #2c4a63;
+    --credit: #7a3b2e;
+    --ok: #2f6b45;
+    --bad: #a13a2f;
+    --sidebar-width: 280px;
+    --sidebar-collapsed-width: 88px;
+  }
+
+  body {
+    background: var(--paper);
+    background-image: radial-gradient(rgba(31,61,43,.06) 1px, transparent 1px);
+    background-size: 18px 18px;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  a { color: var(--debit); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono, .num, td.num, th.num { font-family: "SFMono-Regular", Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  .app-shell { min-height: 100vh; }
+  .sidebar {
+    background: var(--ledger-green);
+    color: #f7f0dc;
+    width: var(--sidebar-width);
+  }
+  .sidebar-fixed {
+    bottom: 0;
+    left: 0;
+    position: fixed;
+    top: 0;
+    z-index: 1020;
+  }
+  .sidebar,
+  .content-shell { transition: margin .2s ease, width .2s ease; }
+  body.sidebar-collapsed .sidebar-fixed { width: var(--sidebar-collapsed-width); }
+  body.sidebar-collapsed .content-shell { margin-left: var(--sidebar-collapsed-width); }
+  body.sidebar-collapsed .sidebar-label,
+  body.sidebar-collapsed .sidebar-heading,
+  body.sidebar-collapsed .brand span,
+  body.sidebar-collapsed .sidebar-admin-label { display: none; }
+  body.sidebar-collapsed .sidebar .nav-link {
+    text-align: center;
+    padding-left: .5rem;
+    padding-right: .5rem;
+  }
+  body.sidebar-collapsed .brand { justify-content: center; }
+  .brand {
+    color: #fff;
+    display: flex;
+    font-size: 1.25rem;
+    font-weight: 700;
+    justify-content: space-between;
+    letter-spacing: .01em;
+  }
+  .brand span { color: #e3c486; }
+  .sidebar .nav-link {
+    border-radius: .5rem;
+    color: rgba(255,255,255,.78);
+    font-weight: 500;
+    padding: .65rem .85rem;
+  }
+  .sidebar .nav-link:hover,
+  .sidebar .nav-link.active {
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    text-decoration: none;
+  }
+  .sidebar-heading {
+    color: rgba(255,255,255,.55);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .sidebar-toggle {
+    border: 1px solid rgba(255,255,255,.24);
+    color: rgba(255,255,255,.82);
+  }
+  .sidebar-toggle:hover {
+    background: rgba(255,255,255,.12);
+    color: #fff;
+  }
+  .sidebar-toggle i {
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sidebar .nav-link i {
+    font-size: 1.2rem;
+    margin-right: .5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body.sidebar-collapsed .sidebar .nav-link i {
+    margin-right: 0;
+  }
+
+  .content-shell { margin-left: var(--sidebar-width); min-height: 100vh; }
+  .topbar {
+    background: rgba(255,255,255,.82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--paper-line);
+    position: sticky;
+    top: 0;
+    z-index: 1010;
+  }
+  main { padding: 2rem; }
+
+  .page-head {
+    align-items: flex-end;
+    border-bottom: 1px solid var(--paper-line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+  }
+  .eyebrow {
+    color: var(--gold);
+    display: block;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    margin-bottom: .15rem;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    --bs-btn-bg: var(--ledger-green);
+    --bs-btn-border-color: var(--ledger-green);
+    --bs-btn-hover-bg: var(--ledger-green-deep);
+    --bs-btn-hover-border-color: var(--ledger-green-deep);
+  }
+  .btn-outline-primary {
+    --bs-btn-color: var(--ledger-green);
+    --bs-btn-border-color: var(--ledger-green);
+    --bs-btn-hover-bg: var(--ledger-green);
+    --bs-btn-hover-border-color: var(--ledger-green);
+  }
+
+  table.ledger {
+    --bs-table-bg: rgba(255,255,255,.9);
+    --bs-table-hover-bg: rgba(178,123,50,.08);
+    border: 1px solid var(--paper-line);
+    box-shadow: 0 8px 24px rgba(20,42,29,.06);
+  }
+  table.ledger th {
+    background: var(--ledger-green);
+    color: #f0ead9;
+    font-size: .8rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  table.ledger td,
+  table.ledger th { vertical-align: top; }
+  table.ledger td.num,
+  table.ledger th.num { text-align: right; }
+  table.ledger tfoot td { border-top: 2px solid var(--ledger-green); font-weight: 700; }
+
+  .stat-card {
+    background: rgba(255,255,255,.9);
+    border: 1px solid var(--paper-line);
+    border-top: 3px solid var(--gold);
+    box-shadow: 0 8px 24px rgba(20,42,29,.06);
+  }
+  .stat-label {
+    color: var(--ink-soft);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .stat-value { color: var(--ledger-green-deep); font-size: 1.45rem; font-weight: 700; }
+  .stat-card.debit .stat-value { color: var(--debit); }
+  .stat-card.credit .stat-value { color: var(--credit); }
+  .cards {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin-bottom: 1.5rem;
+  }
+  .cards .card {
+    background: rgba(255,255,255,.9);
+    border: 1px solid var(--paper-line);
+    border-radius: .75rem;
+    border-top: 3px solid var(--gold);
+    box-shadow: 0 8px 24px rgba(20,42,29,.06);
+    padding: 1rem;
+  }
+  .cards .label {
+    color: var(--ink-soft);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .cards .value { color: var(--ledger-green-deep); font-size: 1.45rem; font-weight: 700; }
+  .cards .debit .value { color: var(--debit); }
+  .cards .credit .value { color: var(--credit); }
+
+  form.stack {
+    background: rgba(255,255,255,.9);
+    border: 1px solid var(--paper-line);
+    border-radius: .75rem;
+    box-shadow: 0 8px 24px rgba(20,42,29,.06);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 760px;
+    padding: 1.25rem;
+  }
+  form.stack label { color: var(--ink-soft); font-size: .88rem; font-weight: 600; margin-bottom: .25rem; }
+  form.stack input,
+  form.stack select,
+  form.stack textarea {
+    border: 1px solid var(--paper-line);
+    border-radius: .5rem;
+    display: block;
+    font-size: .95rem;
+    padding: .55rem .7rem;
+    width: 100%;
+  }
+  .helptext { color: var(--ink-soft); font-size: .78rem; margin-top: .2rem; }
+  .errorlist { color: var(--bad); font-size: .82rem; list-style: none; margin: .25rem 0 0; padding: 0; }
+  .non-field-errors {
+    background: rgba(161,58,47,.1);
+    border-left: 4px solid var(--bad);
+    border-radius: .5rem;
+    color: var(--bad);
+    padding: .65rem .9rem;
+  }
+
+  .badge.ok { background: rgba(47,107,69,.14); color: var(--ok); }
+  .badge.bad { background: rgba(161,58,47,.14); color: var(--bad); }
+  .section-label {
+    color: var(--gold);
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    margin: 1.5rem 0 .5rem;
+    text-transform: uppercase;
+  }
+  .empty-state { color: var(--ink-soft); font-style: italic; padding: 1.5rem 0; }
+  .dashboard-note { align-items: center; color: var(--ink-soft); display:flex; gap:.65rem; margin: -.5rem 0 1.75rem; }
+  .dashboard-note .dot { background:var(--ok); border-radius:50%; box-shadow:0 0 0 4px rgba(47,107,69,.12); height:.5rem; width:.5rem; }
+  .quick-links { display:flex; flex-wrap:wrap; gap:.65rem; margin: 0 0 1.75rem; }
+  .quick-links a {
+    background:#fff;
+    border:1px solid var(--paper-line);
+    border-radius:999px;
+    color: var(--debit);
+    font-size:.85rem;
+    font-weight:700;
+    padding:.45rem .8rem;
+  }
+  .quick-links a:hover { background:#edf3ee; text-decoration:none; }
+  .table-wrap { border-radius:.75rem; overflow-x:auto; }
+  .report-title { margin-bottom: 1.5rem; text-align: center; }
+  .report-title .sub { color: var(--ink-soft); font-size: .9rem; }
+
+  @media (max-width: 991.98px) {
+    .content-shell { margin-left: 0; }
+    main { padding: 1.25rem; }
+    .page-head { align-items: flex-start; }
+  }
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="app-shell">
+  {% if user.is_authenticated %}
+    {% include "includes/sidebar.html" %}
+  {% endif %}
+
+  <div class="{% if user.is_authenticated %}content-shell{% endif %}">
+    {% if user.is_authenticated %}
+    <header class="topbar">
+      <div class="container-fluid d-flex align-items-center justify-content-between px-3 py-3">
+        <button class="btn btn-outline-primary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar">
+          Menu
+        </button>
+        <div>
+          <div class="small text-muted">Signed in as</div>
+          <strong>{{ user.get_username }}</strong>
+        </div>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-outline-secondary btn-sm" type="submit">Log out</button>
+        </form>
+      </div>
+    </header>
+    {% endif %}
+
+    <main>
+      {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+          <div class="alert alert-success mb-2" role="alert">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const toggleButton = document.getElementById("sidebar-toggle");
+    const savedState = localStorage.getItem("creditLedgerSidebar");
+
+    if (savedState === "collapsed") {
+      document.body.classList.add("sidebar-collapsed");
+    }
+
+    if (toggleButton) {
+      toggleButton.addEventListener("click", function () {
+        document.body.classList.toggle("sidebar-collapsed");
+        localStorage.setItem(
+          "creditLedgerSidebar",
+          document.body.classList.contains("sidebar-collapsed") ? "collapsed" : "expanded"
+        );
+      });
+    }
+  });
+</script>
+</body>
+</html>

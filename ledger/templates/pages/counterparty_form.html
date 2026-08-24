@@ -1,10 +1,10 @@
-{% extends "ledger/base.html" %}
-{% block title %}{% if account %}Edit Account{% else %}New Account{% endif %}{% endblock %}
+{% extends "layouts/base.html" %}
+{% block title %}{% if counterparty %}Edit Counterparty{% else %}New Counterparty{% endif %}{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <span class="eyebrow">Chart of Accounts</span>
-    <h1>{% if account %}Edit Account{% else %}New Account{% endif %}</h1>
+    <span class="eyebrow">Counterparties</span>
+    <h1>{% if counterparty %}Edit Counterparty{% else %}New Counterparty{% endif %}</h1>
   </div>
 </div>
 
@@ -15,13 +15,12 @@
     <div>
       <label for="{{ field.id_for_label }}">{{ field.label }}</label>
       {{ field }}
-      {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
       {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
     </div>
   {% endfor %}
   <div>
-    <button class="btn" type="submit">Save Account</button>
-    <a class="btn secondary" href="{% url 'ledger:account_list' %}">Cancel</a>
+    <button class="btn btn-primary" type="submit">Save Counterparty</button>
+    <a class="btn btn-outline-primary" href="{% url 'ledger:counterparty_list' %}">Cancel</a>
   </div>
 </form>
 {% endblock %}

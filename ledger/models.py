@@ -1,6 +1,7 @@
 from django.db import models
 from django.urls import reverse
 from django.core.exceptions import ValidationError
+from django.contrib.auth.models import User
 from decimal import Decimal
 
 
@@ -94,10 +95,44 @@ class JournalEntry(models.Model):
     """A single transaction (header) — mirrors one Entry # / JE-### in the
     'Journal Entry Log' sheet. Holds two or more balanced lines."""
 
+    # Approval status choices
+    DRAFT = "draft"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    APPROVAL_STATUS_CHOICES = [
+        (DRAFT, "Draft - Pending Review"),
+        (APPROVED, "Approved"),
+        (REJECTED, "Rejected"),
+    ]
+
     date = models.DateField()
     reference = models.CharField(max_length=20, unique=True, help_text="e.g. JE-005")
     description = models.CharField(max_length=255)
     created_at = models.DateTimeField(auto_now_add=True)
+    
+    # Manual transaction fields
+    is_manual = models.BooleanField(
+        default=False,
+        help_text="Manual transaction requiring approval"
+    )
+    approval_status = models.CharField(
+        max_length=20,
+        choices=APPROVAL_STATUS_CHOICES,
+        default=DRAFT,
+        help_text="Approval workflow status"
+    )
+    approved_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="approved_journal_entries"
+    )
+    approval_notes = models.TextField(
+        blank=True,
+        help_text="Notes on approval or rejection reason"
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-date", "-id"]

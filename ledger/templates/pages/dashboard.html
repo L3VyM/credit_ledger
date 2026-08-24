@@ -1,4 +1,4 @@
-{% extends "ledger/base.html" %}
+{% extends "layouts/base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -6,7 +6,7 @@
     <span class="eyebrow">Overview</span>
     <h1>Dashboard</h1>
   </div>
-  <a class="btn" href="{% url 'ledger:journalentry_create' %}">+ New Journal Entry</a>
+  <a class="btn btn-primary" href="{% url 'ledger:journalentry_create' %}">+ New Journal Entry</a>
 </div>
 
 <div class="cards">
@@ -18,13 +18,34 @@
   <div class="card"><div class="label">Net Income</div><div class="value">{{ net_income }}</div></div>
 </div>
 
-<p style="color:var(--ink-soft); font-size:0.9rem; margin-top:-14px; margin-bottom:26px;">
+<div class="quick-links">
+  <a href="{% url 'ledger:quick_income' %}"><i class="bi bi-arrow-down-circle"></i> Record Income</a>
+  <a href="{% url 'ledger:quick_expense' %}"><i class="bi bi-arrow-up-circle"></i> Record Expense</a>
+  <a href="{% url 'ledger:quick_transfer' %}"><i class="bi bi-arrow-left-right"></i> Transfer</a>
+  <a href="{% url 'ledger:quick_withdrawal' %}"><i class="bi bi-cash-coin"></i> Withdrawal</a>
+  <a href="{% url 'ledger:cash_flow' %}"><i class="bi bi-cash-flow"></i> Cash Flow</a>
+</div>
+
+{% if pending_manual_transactions %}
+<div style="background: rgba(178,123,50,.08); border-left: 4px solid #b27b32; border-radius: .5rem; padding: 1rem; margin-bottom: 1.5rem;">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+    <div>
+      <strong style="color: #b27b32;">{{ pending_manual_transactions|length }} Entry Pending Approval</strong>
+      <p style="margin: .25rem 0 0; font-size: .9rem; color: #6b6558;">Review and approve pending entries</p>
+    </div>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'ledger:journalentry_list' %}?status=draft">Review Pending</a>
+  </div>
+</div>
+{% endif %}
+
+<p class="dashboard-note">
+  <span class="dot"></span>
   {{ borrower_count }} active borrower{{ borrower_count|pluralize }} on file. Figures are live totals from posted journal entries (ZMW).
 </p>
 
 <div class="section-label">Recent Journal Entries</div>
 {% if recent_entries %}
-<table class="ledger">
+<div class="table-wrap"><table class="table table-hover ledger">
   <thead><tr><th>Reference</th><th>Date</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th>Status</th></tr></thead>
   <tbody>
   {% for entry in recent_entries %}
@@ -38,7 +59,7 @@
     </tr>
   {% endfor %}
   </tbody>
-</table>
+</table></div>
 {% else %}
 <p class="empty-state">No journal entries yet. Start by recording your first transaction.</p>
 {% endif %}

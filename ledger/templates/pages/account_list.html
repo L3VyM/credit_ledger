@@ -1,4 +1,4 @@
-{% extends "ledger/base.html" %}
+{% extends "layouts/base.html" %}
 {% block title %}Chart of Accounts{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -6,11 +6,11 @@
     <span class="eyebrow">Chart of Accounts</span>
     <h1>Accounts</h1>
   </div>
-  <a class="btn" href="{% url 'ledger:account_create' %}">+ New Account</a>
+  <a class="btn btn-primary" href="{% url 'ledger:account_create' %}">+ New Account</a>
 </div>
 
 {% if accounts %}
-<table class="ledger">
+<table class="table table-hover ledger">
   <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Normal Balance</th><th class="num">Balance</th></tr></thead>
   <tbody>
   {% for account in accounts %}

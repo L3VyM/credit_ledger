@@ -1,7 +1,7 @@
 from django import forms
 from django.forms import inlineformset_factory
 from django.core.exceptions import ValidationError
-from .models import Account, Counterparty, JournalEntry, JournalEntryLine
+from .models import *
 
 
 class AccountForm(forms.ModelForm):
@@ -17,12 +17,116 @@ class CounterpartyForm(forms.ModelForm):
 
 
 class JournalEntryForm(forms.ModelForm):
+    requires_approval = forms.BooleanField(
+        required=False,
+        label="Requires Approval",
+        help_text="Check to mark this entry as needing approval before posting",
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"})
+    )
+    
     class Meta:
         model = JournalEntry
         fields = ["date", "reference", "description"]
         widgets = {
             "date": forms.DateInput(attrs={"type": "date"}),
         }
+
+
+
+class ManualTransactionApprovalForm(forms.ModelForm):
+    """Form for approving or rejecting manual transactions."""
+    
+    ACTION_CHOICES = [
+        ('approve', 'Approve'),
+        ('reject', 'Reject'),
+    ]
+    
+    action = forms.ChoiceField(
+        choices=ACTION_CHOICES,
+        widget=forms.RadioSelect,
+        label="Approval Action"
+    )
+    
+    class Meta:
+        model = JournalEntry
+        fields = ["approval_notes"]
+        widgets = {
+            "approval_notes": forms.Textarea(attrs={
+                "rows": 4,
+                "placeholder": "Add notes about approval or rejection reason..."
+            }),
+        }
+        labels = {
+            "approval_notes": "Approval Notes (Optional)",
+        }
+
+
+class QuickTransactionForm(forms.Form):
+    """Base form for quick transaction entry with common fields."""
+    
+    date = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}))
+    amount = forms.DecimalField(max_digits=14, decimal_places=2, min_value=0)
+    description = forms.CharField(max_length=255)
+    counterparty = forms.ModelChoiceField(
+        queryset=Counterparty.objects.filter(is_active=True),
+        required=False,
+        empty_label="-- Optional --"
+    )
+    notes = forms.CharField(widget=forms.Textarea(attrs={"rows": 2}), required=False)
+
+
+class QuickIncomeForm(QuickTransactionForm):
+    """Quick form for recording income/revenue transactions."""
+    
+    revenue_account = forms.ModelChoiceField(
+        queryset=Account.objects.filter(account_type=Account.REVENUE, is_active=True),
+        label="Revenue Account"
+    )
+    deposit_account = forms.ModelChoiceField(
+        queryset=Account.objects.filter(account_type=Account.ASSET, is_active=True),
+        label="Deposit To (Asset)"
+    )
+
+
+class QuickExpenseForm(QuickTransactionForm):
+    """Quick form for recording expense transactions."""
+    
+    expense_account = forms.ModelChoiceField(
+        queryset=Account.objects.filter(account_type=Account.EXPENSE, is_active=True),
+        label="Expense Account"
+    )
+    pay_from_account = forms.ModelChoiceField(
+        queryset=Account.objects.filter(account_type=Account.ASSET, is_active=True),
+        label="Pay From (Asset)"
+    )
+
+
+class QuickTransferForm(QuickTransactionForm):
+    """Quick form for transferring between accounts."""
+    
+    from_account = forms.ModelChoiceField(
+        queryset=Account.objects.filter(account_type=Account.ASSET, is_active=True),
+        label="Transfer From"
+    )
+    to_account = forms.ModelChoiceField(
+        queryset=Account.objects.filter(account_type=Account.ASSET, is_active=True),
+        label="Transfer To"
+    )
+
+
+class QuickWithdrawalForm(QuickTransactionForm):
+    """Quick form for loan withdrawals and owner draws."""
+    
+    source_account = forms.ModelChoiceField(
+        queryset=Account.objects.filter(account_type=Account.LIABILITY, is_active=True),
+        label="Loan/Liability Account",
+        help_text="The account being drawn from"
+    )
+    receive_account = forms.ModelChoiceField(
+        queryset=Account.objects.filter(account_type=Account.ASSET, is_active=True),
+        label="Receive Into (Asset)",
+        help_text="Where funds are received"
+    )
 
 
 class JournalEntryLineForm(forms.ModelForm):

@@ -1,4 +1,4 @@
-{% extends "ledger/base.html" %}
+{% extends "layouts/base.html" %}
 {% block title %}Trial Balance{% endblock %}
 {% block content %}
 <div class="report-title">
@@ -8,7 +8,7 @@
 </div>
 
 {% if rows %}
-<table class="ledger">
+<table class="table table-hover ledger">
   <thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
   <tbody>
   {% for row in rows %}

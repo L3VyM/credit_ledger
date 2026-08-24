@@ -1,0 +1,61 @@
+{% extends "layouts/base.html" %}
+{% block title %}Journal Entries{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">General Journal</span>
+    <h1>Journal Entries</h1>
+  </div>
+  <a class="btn btn-primary" href="{% url 'ledger:journalentry_create' %}">+ New Journal Entry</a>
+</div>
+
+<!-- Filters -->
+<div class="quick-links" style="margin-bottom: 1rem;">
+  <a href="?">All Entries</a>
+  <a href="?status=draft" style="{% if current_status == 'draft' %}background:#edf3ee;{% endif %}">
+    Pending Approval ({{ pending_count }})
+  </a>
+  <a href="?status=approved">Approved</a>
+  <a href="?status=rejected">Rejected</a>
+</div>
+
+{% if entries %}
+<table class="table table-hover ledger">
+  <thead><tr><th>Reference</th><th>Date</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th>Status</th><th>Approval</th></tr></thead>
+  <tbody>
+  {% for entry in entries %}
+    <tr>
+      <td><a href="{{ entry.get_absolute_url }}">{{ entry.reference }}</a></td>
+      <td class="mono">{{ entry.date }}</td>
+      <td>{{ entry.description }}</td>
+      <td class="num mono">{{ entry.total_debit }}</td>
+      <td class="num mono">{{ entry.total_credit }}</td>
+      <td>{% if entry.is_balanced %}<span class="badge ok">Balanced</span>{% else %}<span class="badge bad">Unbalanced</span>{% endif %}</td>
+      <td>
+        {% if entry.is_manual %}
+          {% if entry.approval_status == 'draft' %}
+            <span class="badge" style="background: rgba(178,123,50,.14); color: #b27b32;">Pending</span>
+          {% elif entry.approval_status == 'approved' %}
+            <span class="badge ok">Approved</span>
+          {% elif entry.approval_status == 'rejected' %}
+            <span class="badge bad">Rejected</span>
+          {% endif %}
+        {% else %}
+          <span style="color: #6b6558; font-size: .8rem;">Posted</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if is_paginated %}
+<p style="margin-top:14px;">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">&larr; Newer</a>{% endif %}
+  &nbsp;Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}&nbsp;
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Older &rarr;</a>{% endif %}
+</p>
+{% endif %}
+{% else %}
+<p class="empty-state">No journal entries yet. Record your first transaction to get started.</p>
+{% endif %}
+{% endblock %}

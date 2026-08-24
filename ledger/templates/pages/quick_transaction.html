@@ -1,0 +1,116 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Quick Entry</span>
+    <h1><i class="bi {{ icon }}"></i> {{ title }}</h1>
+  </div>
+</div>
+
+<p style="color: #6b6558; margin-bottom: 1.5rem;">{{ description }}</p>
+
+<form class="stack" method="post" style="max-width:700px;">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="non-field-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+  <!-- Basic Fields -->
+  <div style="display:flex; gap:16px; flex-wrap:wrap;">
+    <div style="flex:1; min-width:160px;">
+      <label for="{{ form.date.id_for_label }}">Date</label>
+      {{ form.date }}
+      {% if form.date.errors %}<ul class="errorlist">{% for e in form.date.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div style="flex:1; min-width:160px;">
+      <label for="{{ form.amount.id_for_label }}">Amount</label>
+      {{ form.amount }}
+      {% if form.amount.errors %}<ul class="errorlist">{% for e in form.amount.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  </div>
+
+  <div>
+    <label for="{{ form.description.id_for_label }}">Description</label>
+    {{ form.description }}
+    <div class="helptext">Clear description for the transaction</div>
+    {% if form.description.errors %}<ul class="errorlist">{% for e in form.description.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  <div>
+    <label for="{{ form.counterparty.id_for_label }}">{{ form.counterparty.label }}</label>
+    {{ form.counterparty }}
+    {% if form.counterparty.errors %}<ul class="errorlist">{% for e in form.counterparty.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  <!-- Account Selection -->
+  <div class="section-label">Account Details</div>
+  
+  {% if type == 'income' %}
+    <div>
+      <label for="{{ form.revenue_account.id_for_label }}">{{ form.revenue_account.label }}</label>
+      {{ form.revenue_account }}
+      <div class="helptext">The revenue/income account to credit</div>
+      {% if form.revenue_account.errors %}<ul class="errorlist">{% for e in form.revenue_account.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div>
+      <label for="{{ form.deposit_account.id_for_label }}">{{ form.deposit_account.label }}</label>
+      {{ form.deposit_account }}
+      <div class="helptext">The bank/asset account to debit</div>
+      {% if form.deposit_account.errors %}<ul class="errorlist">{% for e in form.deposit_account.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  {% elif type == 'expense' %}
+    <div>
+      <label for="{{ form.expense_account.id_for_label }}">{{ form.expense_account.label }}</label>
+      {{ form.expense_account }}
+      <div class="helptext">The expense account to debit</div>
+      {% if form.expense_account.errors %}<ul class="errorlist">{% for e in form.expense_account.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div>
+      <label for="{{ form.pay_from_account.id_for_label }}">{{ form.pay_from_account.label }}</label>
+      {{ form.pay_from_account }}
+      <div class="helptext">The bank/asset account to credit</div>
+      {% if form.pay_from_account.errors %}<ul class="errorlist">{% for e in form.pay_from_account.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  {% elif type == 'transfer' %}
+    <div>
+      <label for="{{ form.from_account.id_for_label }}">{{ form.from_account.label }}</label>
+      {{ form.from_account }}
+      {% if form.from_account.errors %}<ul class="errorlist">{% for e in form.from_account.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div>
+      <label for="{{ form.to_account.id_for_label }}">{{ form.to_account.label }}</label>
+      {{ form.to_account }}
+      {% if form.to_account.errors %}<ul class="errorlist">{% for e in form.to_account.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  {% elif type == 'withdrawal' %}
+    <div>
+      <label for="{{ form.source_account.id_for_label }}">{{ form.source_account.label }}</label>
+      {{ form.source_account }}
+      <p class="helptext">{{ form.source_account.help_text }}</p>
+      {% if form.source_account.errors %}<ul class="errorlist">{% for e in form.source_account.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div>
+      <label for="{{ form.receive_account.id_for_label }}">{{ form.receive_account.label }}</label>
+      {{ form.receive_account }}
+      <p class="helptext">{{ form.receive_account.help_text }}</p>
+      {% if form.receive_account.errors %}<ul class="errorlist">{% for e in form.receive_account.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  {% endif %}
+
+  <div>
+    <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+    {{ form.notes }}
+    {% if form.notes.errors %}<ul class="errorlist">{% for e in form.notes.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  <div style="display: flex; gap: 0.75rem;">
+    <button class="btn btn-primary" type="submit">Create Transaction</button>
+    <a class="btn btn-outline-secondary" href="{% url 'ledger:journalentry_list' %}">Cancel</a>
+  </div>
+</form>
+
+<div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #dce5df;">
+  <p style="font-size: .85rem; color: #6b6558;">
+    This will create a manual transaction requiring approval before posting to the ledger.
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "layouts/base.html" %}
+{% block title %}Review {{ entry.reference }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Approval Workflow</span>
+    <h1>Review {{ entry.reference }}</h1>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+  <div>
+    <p style="color: #6b6558; font-size: .85rem; margin: 0 0 .5rem; text-transform: uppercase; font-weight: 700; letter-spacing: .06em;">Date</p>
+    <p style="font-size: 1.1rem; margin: 0;">{{ entry.date }}</p>
+  </div>
+  <div>
+    <p style="color: #6b6558; font-size: .85rem; margin: 0 0 .5rem; text-transform: uppercase; font-weight: 700; letter-spacing: .06em;">Reference</p>
+    <p style="font-size: 1.1rem; margin: 0;">{{ entry.reference }}</p>
+  </div>
+</div>
+
+<div>
+  <p style="color: #6b6558; font-size: .85rem; margin: 0 0 .5rem; text-transform: uppercase; font-weight: 700; letter-spacing: .06em;">Description</p>
+  <p style="font-size: 1rem; margin: 0;">{{ entry.description }}</p>
+</div>
+
+<div class="section-label" style="margin-top: 1.5rem;">Transaction Lines</div>
+<table class="table table-hover ledger">
+  <thead>
+    <tr>
+      <th>Account</th>
+      <th>Counterparty</th>
+      <th>Description</th>
+      <th class="num">Debit</th>
+      <th class="num">Credit</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for line in lines %}
+    <tr>
+      <td><strong>{{ line.account.name }}</strong></td>
+      <td>{% if line.counterparty %}{{ line.counterparty.name }}{% else %}&mdash;{% endif %}</td>
+      <td>{{ line.description }}</td>
+      <td class="num mono">{{ line.debit|default_if_none:"" }}</td>
+      <td class="num mono">{{ line.credit|default_if_none:"" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="3"><strong>Total</strong></td>
+      <td class="num mono">{{ entry.total_debit }}</td>
+      <td class="num mono">{{ entry.total_credit }}</td>
+    </tr>
+  </tfoot>
+</table>
+
+{% if entry.is_balanced %}
+<div style="background: rgba(47,107,69,.1); border-left: 4px solid #2f6b45; border-radius: .5rem; padding: .65rem .9rem; margin: 1rem 0;">
+  <strong style="color: #2f6b45;">✓ Entry is balanced</strong>
+</div>
+{% else %}
+<div style="background: rgba(161,58,47,.1); border-left: 4px solid #a13a2f; border-radius: .5rem; padding: .65rem .9rem; margin: 1rem 0;">
+  <strong style="color: #a13a2f;">⚠ Entry is NOT balanced</strong>
+  <p style="margin: .5rem 0 0; font-size: .9rem;">Please return to edit the transaction before approving.</p>
+</div>
+{% endif %}
+
+<form class="stack" method="post" style="max-width:600px; margin-top: 1.5rem;">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="non-field-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div>
+    <fieldset style="border: 1px solid #dce5df; border-radius: .5rem; padding: 1rem; margin-bottom: 1rem;">
+      <legend style="padding: 0 .5rem; font-weight: 700;">Approval Action</legend>
+      {% for radio in form.action %}
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+          {{ radio.tag }}
+          <label for="{{ radio.id_for_label }}" style="margin: 0; cursor: pointer;">
+            {% if radio.data.value == 'approve' %}
+              <strong>Approve</strong> — Post this entry to the ledger
+            {% elif radio.data.value == 'reject' %}
+              <strong>Reject</strong> — Return for revision
+            {% endif %}
+          </label>
+        </div>
+      {% endfor %}
+      {% if form.action.errors %}<ul class="errorlist">{% for e in form.action.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </fieldset>
+  </div>
+
+  <div>
+    <label for="{{ form.approval_notes.id_for_label }}">{{ form.approval_notes.label }}</label>
+    {{ form.approval_notes }}
+    <div class="helptext">{{ form.approval_notes.help_text }}</div>
+    {% if form.approval_notes.errors %}<ul class="errorlist">{% for e in form.approval_notes.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  <div style="display: flex; gap: 0.75rem;">
+    <button class="btn btn-primary" type="submit">Submit Review</button>
+    <a class="btn btn-outline-secondary" href="{{ entry.get_absolute_url }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

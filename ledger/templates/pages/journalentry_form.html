@@ -1,0 +1,143 @@
+{% extends "layouts/base.html" %}
+{% block title %}{% if entry %}Edit {{ entry.reference }}{% else %}New Journal Entry{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">General Journal</span>
+    <h1>{% if entry %}Edit {{ entry.reference }}{% else %}New Journal Entry{% endif %}</h1>
+  </div>
+</div>
+
+<form class="stack" method="post" style="max-width:900px;">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="non-field-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+  <div style="display:flex; gap:16px; flex-wrap:wrap;">
+    <div style="flex:1; min-width:160px;">
+      <label for="{{ form.date.id_for_label }}">Date</label>
+      {{ form.date }}
+      {% if form.date.errors %}<ul class="errorlist">{% for e in form.date.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div style="flex:1; min-width:160px;">
+      <label for="{{ form.reference.id_for_label }}">Reference</label>
+      {{ form.reference }}
+      <div class="helptext">e.g. JE-{{ next_reference_hint|default:"005" }}</div>
+      {% if form.reference.errors %}<ul class="errorlist">{% for e in form.reference.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  </div>
+  <div>
+    <label for="{{ form.description.id_for_label }}">Description</label>
+    {{ form.description }}
+    {% if form.description.errors %}<ul class="errorlist">{% for e in form.description.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  {% if form.requires_approval %}
+  <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: rgba(178,123,50,.08); border-left: 4px solid #b27b32; border-radius: .5rem;">
+    {{ form.requires_approval }}
+    <label for="{{ form.requires_approval.id_for_label }}" style="margin: 0; cursor: pointer; flex: 1;">
+      <strong>Requires Approval</strong>
+      <p style="margin: .25rem 0 0; font-size: .85rem; color: #6b6558;">{{ form.requires_approval.help_text }}</p>
+    </label>
+  </div>
+  {% if form.requires_approval.errors %}<ul class="errorlist">{% for e in form.requires_approval.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  {% endif %}
+
+  <div class="section-label">Lines (debits must equal credits)</div>
+  {% if formset.non_form_errors %}<div class="non-field-errors">{{ formset.non_form_errors }}</div>{% endif %}
+  {{ formset.management_form }}
+  <div class="table-wrap">
+    <table class="table table-hover ledger lines-table">
+      <thead>
+        <tr>
+          <th>Account</th><th>Counterparty</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th><th>Remove</th>
+        </tr>
+      </thead>
+      <tbody id="journal-lines">
+      {% for line_form in formset %}
+        <tr class="journal-line">
+          {% for hidden in line_form.hidden_fields %}{{ hidden }}{% endfor %}
+          <td>{{ line_form.account }}{% if line_form.account.errors %}<div class="errorlist">{{ line_form.account.errors }}</div>{% endif %}</td>
+          <td>{{ line_form.counterparty }}{% if line_form.counterparty.errors %}<div class="errorlist">{{ line_form.counterparty.errors }}</div>{% endif %}</td>
+          <td>{{ line_form.description }}{% if line_form.description.errors %}<div class="errorlist">{{ line_form.description.errors }}</div>{% endif %}</td>
+          <td class="num">{{ line_form.debit }}{% if line_form.debit.errors %}<div class="errorlist">{{ line_form.debit.errors }}</div>{% endif %}</td>
+          <td class="num">{{ line_form.credit }}{% if line_form.credit.errors %}<div class="errorlist">{{ line_form.credit.errors }}</div>{% endif %}</td>
+          <td class="text-nowrap">
+            <button class="btn btn-outline-danger btn-sm line-remove" type="button">Remove</button>
+            <span class="d-none">{{ line_form.DELETE }}</span>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <template id="empty-line-template">
+    <tr class="journal-line">
+      {% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+      <td>{{ formset.empty_form.account }}</td>
+      <td>{{ formset.empty_form.counterparty }}</td>
+      <td>{{ formset.empty_form.description }}</td>
+      <td class="num">{{ formset.empty_form.debit }}</td>
+      <td class="num">{{ formset.empty_form.credit }}</td>
+      <td class="text-nowrap">
+        <button class="btn btn-outline-danger btn-sm line-remove" type="button">Remove</button>
+        <span class="d-none">{{ formset.empty_form.DELETE }}</span>
+      </td>
+    </tr>
+  </template>
+
+  <div>
+    <button class="btn btn-outline-primary btn-sm" id="add-journal-line" type="button">+ Add line item</button>
+  </div>
+
+  <div>
+    <button class="btn btn-primary" type="submit">Save Journal Entry</button>
+    <a class="btn btn-outline-primary" href="{% url 'ledger:journalentry_list' %}">Cancel</a>
+  </div>
+</form>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const addButton = document.getElementById("add-journal-line");
+    const tableBody = document.getElementById("journal-lines");
+    const totalForms = document.getElementById("id_lines-TOTAL_FORMS");
+    const emptyTemplate = document.getElementById("empty-line-template");
+
+    function renumberRow(row, index) {
+      row.querySelectorAll("input, select, textarea, label").forEach(function (field) {
+        ["name", "id", "for"].forEach(function (attribute) {
+          const value = field.getAttribute(attribute);
+          if (value) {
+            field.setAttribute(attribute, value.replace(/lines-(?:__prefix__|\d+)-/g, "lines-" + index + "-"));
+          }
+        });
+      });
+    }
+
+    function wireRemoveButton(button) {
+      button.addEventListener("click", function () {
+        const row = button.closest("tr");
+        const deleteInput = row.querySelector('input[type="checkbox"][name$="-DELETE"]');
+        if (deleteInput) {
+          deleteInput.checked = true;
+          row.classList.add("d-none");
+          return;
+        }
+        row.remove();
+      });
+    }
+
+    addButton.addEventListener("click", function () {
+      const index = parseInt(totalForms.value, 10);
+      const fragment = emptyTemplate.content.cloneNode(true);
+      const row = fragment.querySelector("tr");
+      renumberRow(row, index);
+      totalForms.value = index + 1;
+      tableBody.appendChild(row);
+      wireRemoveButton(row.querySelector(".line-remove"));
+    });
+
+    document.querySelectorAll(".line-remove").forEach(wireRemoveButton);
+  });
+</script>
+{% endblock %}

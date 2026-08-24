@@ -36,6 +36,17 @@ urlpatterns = [
         views.journalentry_form_view,
         name="journalentry_update",
     ),
+    path("entries/<int:pk>/approve/",views.journalentry_form_view,name="journalentry_approve",),
+
+
+
+    path("quick/income/", views.quick_income_view, name="quick_income"),
+    path("quick/expense/", views.quick_expense_view, name="quick_expense"),
+    path("quick/transfer/", views.quick_transfer_view, name="quick_transfer"),
+    path("quick/withdrawal/", views.quick_withdrawal_view, name="quick_withdrawal"),
+    
+
+    path("cash-flow/", views.cash_flow_view, name="cash_flow"),
 
     path("reports/trial-balance/", views.trial_balance, name="trial_balance"),
     path("reports/income-statement/", views.income_statement, name="income_statement"),

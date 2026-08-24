@@ -1,0 +1,116 @@
+{% extends "layouts/base.html" %}
+{% block title %}Cash Flow{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Transaction Analysis</span>
+    <h1><i class="bi bi-cash-flow"></i> Cash Flow</h1>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="cards">
+  <div class="card debit">
+    <div class="label">Money In</div>
+    <div class="value">{{ total_inflows|floatformat:2 }}</div>
+  </div>
+  <div class="card credit">
+    <div class="label">Money Out</div>
+    <div class="value">{{ total_outflows|floatformat:2 }}</div>
+  </div>
+  <div class="card">
+    <div class="label">Net Flow</div>
+    <div class="value">{{ net_flow|floatformat:2 }}</div>
+  </div>
+  <div class="card">
+    <div class="label">Transactions</div>
+    <div class="value">{{ transaction_count }}</div>
+  </div>
+</div>
+
+<!-- Account Flows -->
+{% if flows %}
+<div class="section-label" style="margin-top: 1.5rem;">Account Activity</div>
+<div style="display: flex; flex-direction: column; gap: 1rem;">
+  {% for flow in flows %}
+    <div style="background: rgba(255,255,255,.9); border: 1px solid #dce5df; border-radius: .75rem; padding: 1.25rem; box-shadow: 0 8px 24px rgba(20,42,29,.06);">
+      <!-- Account Header -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+        <div>
+          <p style="color: #6b6558; font-size: .85rem; margin: 0 0 .25rem; text-transform: uppercase; font-weight: 700;">{{ flow.account.account_type }}</p>
+          <h3 style="margin: 0; font-size: 1.1rem;">{{ flow.account.name }}</h3>
+        </div>
+        <div style="text-align: right;">
+          <p style="color: #6b6558; font-size: .85rem; margin: 0 0 .25rem; text-transform: uppercase; font-weight: 700;">Net Activity</p>
+          <p style="margin: 0; font-size: 1.25rem; font-weight: 700; color: {% if flow.inflows|add:flow.outflows|stringformat:"f"|slice:"-1" == '-' %}#a13a2f{% else %}#2f6b45{% endif %};">
+            {% if flow.inflows > flow.outflows %}+{% endif %}{{ flow.inflows|add:"-"|add:flow.outflows|floatformat:2 }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Flow Metrics -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #dce5df;">
+        <div>
+          <p style="color: #6b6558; font-size: .75rem; margin: 0 0 .5rem; text-transform: uppercase; font-weight: 700;">Inflows</p>
+          <p style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #2c4a63;">{{ flow.inflows|floatformat:2 }}</p>
+        </div>
+        <div>
+          <p style="color: #6b6558; font-size: .75rem; margin: 0 0 .5rem; text-transform: uppercase; font-weight: 700;">Outflows</p>
+          <p style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #7a3b2e;">{{ flow.outflows|floatformat:2 }}</p>
+        </div>
+      </div>
+
+      <!-- Transaction List -->
+      <details style="cursor: pointer;">
+        <summary style="font-weight: 700; color: #2c4a63; user-select: none;">
+          View {{ flow.transactions|length }} transaction{% if flow.transactions|length != 1 %}s{% endif %}
+        </summary>
+        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #dce5df;">
+          <table class="table table-sm" style="margin: 0;">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Reference</th>
+                <th>Description</th>
+                <th class="num">Amount</th>
+                <th>Type</th>
+              </tr>
+            </thead>
+            <tbody style="font-size: .9rem;">
+              {% for txn in flow.transactions %}
+                <tr>
+                  <td class="mono">{{ txn.entry.date }}</td>
+                  <td><a href="{{ txn.entry.get_absolute_url }}">{{ txn.entry.reference }}</a></td>
+                  <td>{{ txn.entry.description }}</td>
+                  <td class="num mono">{{ txn.amount|floatformat:2 }}</td>
+                  <td>
+                    {% if txn.flow_type == 'in' %}
+                      <span class="badge" style="background: rgba(44,74,99,.14); color: #2c4a63;">In</span>
+                    {% else %}
+                      <span class="badge" style="background: rgba(122,59,46,.14); color: #7a3b2e;">Out</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">No approved manual transactions to display. Create and approve some transactions to see cash flow analysis.</p>
+{% endif %}
+
+<!-- Quick Actions -->
+<div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #dce5df;">
+  <div class="section-label">Quick Entry</div>
+  <div class="quick-links">
+    <a href="{% url 'ledger:quick_income' %}"><i class="bi bi-arrow-down-circle"></i> Income</a>
+    <a href="{% url 'ledger:quick_expense' %}"><i class="bi bi-arrow-up-circle"></i> Expense</a>
+    <a href="{% url 'ledger:quick_transfer' %}"><i class="bi bi-arrow-left-right"></i> Transfer</a>
+    <a href="{% url 'ledger:quick_withdrawal' %}"><i class="bi bi-cash-coin"></i> Withdrawal</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "layouts/base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
+  <div class="card border-0 shadow-sm" style="max-width: 420px; width: 100%;">
+    <div class="card-body p-4 p-md-5">
+      <div class="mb-4">
+        <span class="eyebrow">Secure access</span>
+        <h1 class="h3 mb-2">Sign in</h1>
+        <p class="text-muted mb-0">Access your credit ledger, borrower records, and financial reports.</p>
+      </div>
+
+      {% if form.errors %}
+      <div class="alert alert-danger" role="alert">
+        Your username and password did not match. Please try again.
+      </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+          <input class="form-control" type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}" autocomplete="username" required autofocus>
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+          <input class="form-control" type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Sign in</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

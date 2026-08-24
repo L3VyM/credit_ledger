@@ -1,4 +1,4 @@
-{% extends "ledger/base.html" %}
+{% extends "layouts/base.html" %}
 {% block title %}Income Statement{% endblock %}
 {% block content %}
 <div class="report-title">
@@ -7,7 +7,7 @@
   <div class="sub">All figures in ZMW</div>
 </div>
 
-<table class="ledger" style="max-width:560px; margin:0 auto;">
+<table class="table table-hover ledger" style="max-width:560px; margin:0 auto;">
   <tbody>
     {% for row in revenue_rows %}
     <tr><td>{{ row.account.name }}</td><td class="num mono">{{ row.amount }}</td></tr>

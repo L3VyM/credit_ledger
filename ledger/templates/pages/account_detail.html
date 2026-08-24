@@ -1,4 +1,4 @@
-{% extends "ledger/base.html" %}
+{% extends "layouts/base.html" %}
 {% block title %}{{ account.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -8,13 +8,13 @@
   </div>
   <div>
     <span class="badge ok" style="font-size:1rem;">Balance: {{ account.balance }}</span>
-    <a class="btn secondary" href="{% url 'ledger:account_update' account.pk %}">Edit</a>
+    <a class="btn btn-outline-primary" href="{% url 'ledger:account_update' account.pk %}">Edit</a>
   </div>
 </div>
 
 <div class="section-label">Transaction History</div>
 {% if lines %}
-<table class="ledger">
+<table class="table table-hover ledger">
   <thead><tr><th>Date</th><th>Reference</th><th>Counterparty</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
   <tbody>
   {% for line in lines %}
